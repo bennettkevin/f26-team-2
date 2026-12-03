@@ -1,5 +1,7 @@
 package com.example.LocalGuide.mvc;
 
+import javax.security.auth.login.LoginException;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,7 +42,17 @@ public class CustomerUiController {
 
     @GetMapping("/customers/customer-dash")
     public String viewCustomerDashboard(@RequestParam(required = false) String tourCity,
-      @RequestParam(required = false) String tourState, Model model) {
+      @RequestParam(required = false) String tourState, Model model, HttpSession session) {
+        Long userId;
+        try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "customer/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
         model.addAttribute("guideTours", guideTourService.searchGuideTours(null, tourCity, tourState));
         model.addAttribute("tourCity", tourCity == null ? "" : tourCity);
         model.addAttribute("tourState", tourState == null ? "" : tourState);
@@ -72,7 +84,8 @@ public class CustomerUiController {
             Customer customer = service.authenticateCustomer(email, password);
             session.setAttribute("userId", customer.getId());
             session.setAttribute("userRole", "customer");
-            return "redirect:/customers/" + customer.getId();
+            //return "redirect:/customers/" + customer.getId();
+            return "redirect:/customers/customer-dash";
         } catch (RuntimeException exception) {
             model.addAttribute("errorMessage",
                     exception.getMessage() == null ? "Invalid email or password" : exception.getMessage());
@@ -83,8 +96,8 @@ public class CustomerUiController {
 
     @GetMapping("/customers/customer-registration")
     public String viewCustomerRegistrationPage(Model model) {
-          Customer customer = new Customer();
-    model.addAttribute("customer", customer);
+        //Customer customer = new Customer();
+    //model.addAttribute("customer", customer);
     model.addAttribute("formTitle", "Add a Customer");
     model.addAttribute("formAction", "/customers");
         return "/customer/customer-registration";
