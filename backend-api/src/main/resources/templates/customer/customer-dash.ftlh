@@ -7,8 +7,11 @@
       <nav class="navbar bg-body-tertiary">
         <div class="container-fluid">
           <form method="get" action="/customers/customer-dash" class="search">
-            <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" />
+            <input class="form-control me-2" type="text" name="tourDescription" value="${tourDescription!''}" placeholder="Search" aria-label="Search" />
             <button class="btn btn-outline-success" type="submit">Search</button>
+            <#if tourDescription?has_content>
+          <a href="/customers/customer-dash" class="clear">Clear</a>
+        </#if>
           </form>
         </div>
       </nav>

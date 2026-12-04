@@ -49,7 +49,7 @@ public class CustomerUiController {
         }
         catch(LoginException e){
           model.addAttribute("error", e.getMessage());
-          return "customer/customer-login";
+          return "redirect:/customers/customer-login";
         }
         Customer customer = service.getCustomerById(userId);
         model.addAttribute("customer", customer);
@@ -83,7 +83,7 @@ public class CustomerUiController {
         try {
             Customer customer = service.authenticateCustomer(email, password);
             session.setAttribute("userId", customer.getId());
-            session.setAttribute("userRole", "customer");
+            session.setAttribute("role", "customer");
             //return "redirect:/customers/" + customer.getId();
             return "redirect:/customers/customer-dash";
         } catch (RuntimeException exception) {
