@@ -47,8 +47,8 @@ private final ReviewRepository reviewRepository;
         return bookingRepository.findById(id).orElse(null);
     }
 
-    public List<Review> getBookingsById(Long id) {
-        return reviewRepository.findAllByCustomerIdOrderByReviewDateDescIdDesc(id);
+    public List<Booking> getBookingsById(Long id) {
+        return bookingRepository.findAllByCustomerIdOrderByIdDesc(id);
     }
 
     public Booking createBooking(Booking booking) {

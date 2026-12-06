@@ -7,9 +7,9 @@
       <div>
         <div>
           <h1>Customer Bookings</h1>
-          <#if bookings?has_content>
+          <#if customer.getBookings()?has_content>
             <ul>
-              <#list bookings as booking>
+              <#list customer.getBookings() as booking>
                 <li>${booking.title} - ${booking.state} - ${booking.city}, ${booking.description}</li>
               </#list>
             </ul>

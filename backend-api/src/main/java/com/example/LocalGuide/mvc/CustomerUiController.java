@@ -78,6 +78,7 @@ public class CustomerUiController {
     try {
       GuideTour guideTour = guideTourService.getGuideTourById(id);
       model.addAttribute("guideTour", guideTour);
+      model.addAttribute("reviews", reviewService.searchReviews(id));
       return "customer/customer-nature-tour";
     } catch (RuntimeException exception) {
       model.addAttribute("errorMessage",
@@ -98,15 +99,8 @@ public class CustomerUiController {
         }
         Customer customer = service.getCustomerById(userId);
         model.addAttribute("customer", customer);
-        try{
-          model.addAttribute("bookings", bookingService.getBookingsById(id));
-          return "/customer/bookings";
-        }
-        catch(RuntimeException exception){
-          model.addAttribute("errorMessage",
-          exception.getMessage() == null ? "Bookings not found" : exception.getMessage());
-          return "/shared/error";
-        }
+        model.addAttribute("bookings", bookingService.getBookingsById(userId));
+          return "/customer/customer-subscriptions";
   }
 
     @GetMapping("/customers/customer-login")
