@@ -1,5 +1,5 @@
 <#import "/shared/layout.ftlh" as l>
-  <@l.page title="Customer Subscriptions" active="Subscriptions">
+  <@l.page title="Customer Bookings" active="Bookings">
 
     <body>
       <p><a href="/customers/customer-dash">Back to dashboard</a></p>

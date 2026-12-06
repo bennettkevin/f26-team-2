@@ -15,6 +15,7 @@ import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.service.CustomerService;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
+import com.example.LocalGuide.service.BookingService;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -26,12 +27,13 @@ public class CustomerUiController {
     private final CustomerService service;
     private final GuideTourService guideTourService;
     private final GuideService guideService;
-  
+    private final BookingService bookingService;
 
-    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService) {
+    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService) {
         this.service = service;
         this.guideTourService = guideTourService;
         this.guideService = guideService;
+        this.bookingService = bookingService;
     }
 
     @GetMapping({"/"})
@@ -79,6 +81,22 @@ public class CustomerUiController {
           exception.getMessage() == null ? "Guide tour not found" : exception.getMessage());
       return "error";
     }
+  }
+
+  @GetMapping ("/customers/bookings")
+  public String viewCustomerBookings(@PathVariable Long id, Model model, HttpSession session){
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
+        model.addAttribute("bookings", bookingService.searchBookings(null, null, null, null));
+        return "/customer/bookings";
   }
 
     @GetMapping("/customers/customer-login")

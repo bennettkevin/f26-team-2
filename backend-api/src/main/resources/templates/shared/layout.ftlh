@@ -17,6 +17,7 @@
           <#if customer??>
           <a href="/customers/${customer.id?c}" class="${(active == 'profile')?then('active', '')}">Profile</a>
           <a href="/customers/customer-dash">Dashboard</a>
+          <a href="/customers/customer-subscriptions" class="${(active == 'bookings')?then('active', '')}">Bookings</a>
           <a href="/">Logout</a>
           </#if>
           <#if guide??>
