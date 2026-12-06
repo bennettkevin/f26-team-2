@@ -14,6 +14,7 @@
             <dd>${guideTour.tourCity}</dd>
             <dt>State</dt>
             <dd>${guideTour.tourState}</dd>
+            </dd>
           </dl>
         </div>
       </div>
