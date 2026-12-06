@@ -41,13 +41,13 @@
             </#if>
 
             <h2>Reviews</h2>
-            <#if guideTour.getGuideTourReviews()?has_content>
+            <#if reviews?has_content>
                 <ul class="list-group mb-3">
-                    <#list guideTour.getGuideTourReviews() as review>
+                    <#list reviews as review>
                         <li class="list-group-item">
                             <strong>${review.getCustomer().getFName()} ${review.getCustomer().getLName()}</strong>
-                            <p>${review.getComment()}</p>
-                            <small class="text-muted">Rating: ${review.getRating()} out of 5</small>
+                            <p>${review.getComments()}</p>
+                            <p>${review.getReplyText()}</p>
                         </li>
                     </#list>
                 </ul>

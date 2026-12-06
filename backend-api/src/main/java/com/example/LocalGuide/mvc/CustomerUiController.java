@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.LocalGuide.entity.Customer;
 import com.example.LocalGuide.entity.GuideTour;
+import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.service.CustomerService;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
 import com.example.LocalGuide.service.BookingService;
-
+import com.example.LocalGuide.service.ReviewService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -28,12 +29,14 @@ public class CustomerUiController {
     private final GuideTourService guideTourService;
     private final GuideService guideService;
     private final BookingService bookingService;
+    private final ReviewService reviewService;
 
-    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService) {
+    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService, ReviewService reviewService) {
         this.service = service;
         this.guideTourService = guideTourService;
         this.guideService = guideService;
         this.bookingService = bookingService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping({"/"})
@@ -61,7 +64,7 @@ public class CustomerUiController {
     }
 
     @GetMapping("/guideTours/{id}")
-  public String details(@PathVariable Long id, Model model, HttpSession session) {
+  public String details(@PathVariable Long id, Model model, HttpSession session, @RequestParam(required = false) String replyText, @RequestParam(required = false) String comments) {
     Long userId;
     try{
           userId = UiSession.requireId(session, "customer");
@@ -95,8 +98,15 @@ public class CustomerUiController {
         }
         Customer customer = service.getCustomerById(userId);
         model.addAttribute("customer", customer);
-        model.addAttribute("bookings", bookingService.getBookingById(id));
-        return "/customer/bookings";
+        try{
+          model.addAttribute("bookings", bookingService.getBookingsById(id));
+          return "/customer/bookings";
+        }
+        catch(RuntimeException exception){
+          model.addAttribute("errorMessage",
+          exception.getMessage() == null ? "Bookings not found" : exception.getMessage());
+          return "/shared/error";
+        }
   }
 
     @GetMapping("/customers/customer-login")
@@ -111,7 +121,6 @@ public class CustomerUiController {
             Customer customer = service.authenticateCustomer(email, password);
             session.setAttribute("userId", customer.getId());
             session.setAttribute("role", "customer");
-            //return "redirect:/customers/" + customer.getId();
             return "redirect:/customers/customer-dash";
         } catch (RuntimeException exception) {
             model.addAttribute("errorMessage",

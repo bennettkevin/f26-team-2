@@ -33,8 +33,8 @@ public class ReviewService {
         return reviewRepository.findAllByGuideIdOrderByReviewDateDescIdDesc(guideId);
     }
 
-    public List<Review> getReviewByGuideTourId(Long guidTourId) {
-        return reviewRepository.findByGuideTourId(guidTourId);
+    public List<Review> getReviewByGuideTourId(Long guideTourId) {
+        return reviewRepository.findByGuideTourId(guideTourId);
     }
 
     public Review getReviewById(Long id) {
