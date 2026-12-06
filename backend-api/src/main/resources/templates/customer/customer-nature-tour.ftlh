@@ -29,7 +29,7 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             ${slot.getStartTime().toString()?replace("T", " ")} – ${slot.getEndTime().toString()?replace("T", " ")}
                             <#if slot.getIsAvailable()>
-                                <span class="badge badge-success">Available</span>
+                                <span class="badge badge-success">Available</span> <button type="button" class="btn btn-primary">Book Now</button>
                             <#else>
                                 <span class="badge badge-secondary">Booked</span>
                             </#if>
@@ -47,6 +47,7 @@
                         <li class="list-group-item">
                             <strong>${review.getCustomer().getFName()} ${review.getCustomer().getLName()}</strong>
                             <p>${review.getComments()}</p>
+                            <strong>${review.getGuide().getFName()} ${review.getGuide().getLName()} reply:</strong>
                             <p>${review.getReplyText()}</p>
                         </li>
                     </#list>
@@ -55,7 +56,6 @@
                 <p>No reviews yet.</p>
             </#if>
 
-        <button type="button" class="btn btn-primary">Book Now</button>
       </div>
 
     </body>
