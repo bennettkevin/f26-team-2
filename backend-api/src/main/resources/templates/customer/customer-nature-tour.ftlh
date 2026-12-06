@@ -39,6 +39,22 @@
             <#else>
                 <p>No timeslots yet.</p>
             </#if>
+
+            <h2>Reviews</h2>
+            <#if guideTour.getGuideTourReviews()?has_content>
+                <ul class="list-group mb-3">
+                    <#list guideTour.getGuideTourReviews() as review>
+                        <li class="list-group-item">
+                            <strong>${review.getCustomer().getFName()} ${review.getCustomer().getLName()}</strong>
+                            <p>${review.getComment()}</p>
+                            <small class="text-muted">Rating: ${review.getRating()} out of 5</small>
+                        </li>
+                    </#list>
+                </ul>
+            <#else>
+                <p>No reviews yet.</p>
+            </#if>
+
         <button type="button" class="btn btn-primary">Book Now</button>
       </div>
 

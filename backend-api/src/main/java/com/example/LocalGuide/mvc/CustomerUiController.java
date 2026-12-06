@@ -83,7 +83,7 @@ public class CustomerUiController {
     }
   }
 
-  @GetMapping ("/customers/bookings")
+  @GetMapping ("/customers/{id}/bookings")
   public String viewCustomerBookings(@PathVariable Long id, Model model, HttpSession session){
     Long userId;
     try{
@@ -95,7 +95,7 @@ public class CustomerUiController {
         }
         Customer customer = service.getCustomerById(userId);
         model.addAttribute("customer", customer);
-        model.addAttribute("bookings", bookingService.searchBookings(null, null, null, null));
+        model.addAttribute("bookings", bookingService.getBookingById(id));
         return "/customer/bookings";
   }
 

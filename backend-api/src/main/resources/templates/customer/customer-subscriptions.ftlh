@@ -10,7 +10,7 @@
           <#if bookings?has_content>
             <ul>
               <#list bookings as booking>
-                <li>${booking.tourName} - ${booking.tourDescription} - ${booking.tourCity}, ${booking.tourState}</li>
+                <li>${booking.title} - ${booking.state} - ${booking.city}, ${booking.description}</li>
               </#list>
             </ul>
           <#else>
