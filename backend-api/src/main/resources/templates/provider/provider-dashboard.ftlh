@@ -6,6 +6,7 @@
             <#if guide??>
                 <h3>Welcome, ${guide.getFName()!}</h3>
             </#if>
+            <p><a href="/provider/statistics">Statistics Page</a></p>
             <div class="d-flex flex-wrap justify-content-center m-3 p-2">
                 <#if tours?? && (tours?size> 0)>
                     <#list tours as tour>

@@ -3,22 +3,21 @@ package com.example.LocalGuide.mvc;
 import javax.security.auth.login.LoginException;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import com.example.LocalGuide.service.CustomerService;
-import com.example.LocalGuide.service.GuideTourService;
-import com.example.LocalGuide.service.NotFoundException;
-import com.example.LocalGuide.service.GuideService;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.example.LocalGuide.entity.Customer;
 import com.example.LocalGuide.entity.GuideTour;
-import com.example.LocalGuide.entity.Guide;
+import com.example.LocalGuide.service.CustomerService;
+import com.example.LocalGuide.service.GuideService;
+import com.example.LocalGuide.service.GuideTourService;
+
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 @Controller
 //@RequestMapping("/customer")

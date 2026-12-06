@@ -28,6 +28,7 @@
           <a class="btn btn-primary m-3" href="/customers/customer-login" role="button">Customer login</a>
           <a class="btn btn-primary m-3" href="/customers/customer-registration" role="button">Customer registration</a>
           </#if>
+          
         </nav>
       </header>
       <main>

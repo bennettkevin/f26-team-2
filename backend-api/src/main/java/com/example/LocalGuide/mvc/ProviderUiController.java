@@ -1,23 +1,27 @@
 package com.example.LocalGuide.mvc;
 
-import javax.security.auth.login.LoginException;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PathVariable;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.ui.Model;
+import java.util.List;
 
-import com.example.LocalGuide.service.GuideService;
+import javax.security.auth.login.LoginException;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.example.LocalGuide.dto.GuideStatisticsResponse;
 import com.example.LocalGuide.entity.Guide;
-import com.example.LocalGuide.service.GuideTourService;
+import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.entity.Timeslot;
+import com.example.LocalGuide.service.GuideService;
+import com.example.LocalGuide.service.GuideTourService;
 import com.example.LocalGuide.service.TimeslotService;
 
-import org.springframework.web.bind.annotation.ModelAttribute;
-import com.example.LocalGuide.entity.GuideTour;
+import jakarta.servlet.http.HttpSession;
 
 @Controller 
 @RequestMapping("/provider")
@@ -52,6 +56,28 @@ public class ProviderUiController {
         model.addAttribute("guide", guide);
         model.addAttribute("tours", guideTourService.getGuideToursByGuideId(userId));
         return "provider/provider-dashboard";
+    }
+
+    @GetMapping("/statistics")
+    public String statistics(HttpSession session, Model model) {
+        Long userId;
+        // Catch the error and give a graceful response to user.
+        try {
+            userId = UiSession.requireId(session, "provider");
+        }
+        catch(LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+        
+        Guide guide = guideService.getGuideById(userId);
+        GuideStatisticsResponse statistics = guideService.getGuideStatistics(userId);
+        model.addAttribute("labels", List.of("Total Tours", "Total Timeslots", "Available Timeslots", "Booked Timeslots"));
+        model.addAttribute("statistics", List.of(statistics.totalTours(), statistics.totalTimeslots(), statistics.availableTimeslots(), statistics.unavailableTimeslots()));
+        
+        model.addAttribute("guide", guide);
+
+        return "provider/provider-statistics";
     }
 
     @GetMapping("/register")
