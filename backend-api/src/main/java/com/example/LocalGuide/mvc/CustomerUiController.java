@@ -59,7 +59,17 @@ public class CustomerUiController {
     }
 
     @GetMapping("/guideTours/{id}")
-  public String details(@PathVariable Long id, Model model) {
+  public String details(@PathVariable Long id, Model model, HttpSession session) {
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+         Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
     try {
       GuideTour guideTour = guideTourService.getGuideTourById(id);
       model.addAttribute("guideTour", guideTour);
@@ -95,23 +105,11 @@ public class CustomerUiController {
 
     @GetMapping("/customers/customer-registration")
     public String viewCustomerRegistrationPage(Model model) {
-        //Customer customer = new Customer();
-    //model.addAttribute("customer", customer);
     model.addAttribute("formTitle", "Add a Customer");
     model.addAttribute("formAction", "/customers");
         return "/customer/customer-registration";
     }
 
-
-    /*
-    @GetMapping("/{id}/customer-edit-profile.html")
-    public String editCustomerProfile(@PathVariable Long id, Model model) {
-        // Fetch the customer by ID and add to the model
-        // Customer customer = customerService.findById(id);
-        // model.addAttribute("customer", customer);
-        return "customer/customer-edit-profile";
-    }
-    */
 
     @GetMapping("/customers/{id}")
     public String viewCustomerProfile(@PathVariable Long id, Model model) {
