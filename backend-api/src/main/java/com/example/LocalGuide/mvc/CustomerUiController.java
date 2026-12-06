@@ -78,7 +78,7 @@ public class CustomerUiController {
     try {
       GuideTour guideTour = guideTourService.getGuideTourById(id);
       model.addAttribute("guideTour", guideTour);
-      model.addAttribute("reviews", reviewService.searchReviews(id));
+      model.addAttribute("reviews", reviewService.getReviewByGuideId(id));
       return "customer/customer-nature-tour";
     } catch (RuntimeException exception) {
       model.addAttribute("errorMessage",
