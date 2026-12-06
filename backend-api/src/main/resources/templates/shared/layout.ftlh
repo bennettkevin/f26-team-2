@@ -28,6 +28,7 @@
           <a href="/provider/login" class="m-3 p-2">Provider Login</a>
           <a class="btn btn-primary m-3" href="/customers/customer-login" role="button">Customer login</a>
           </#if>
+          
         </nav>
       </header>
       <main>
