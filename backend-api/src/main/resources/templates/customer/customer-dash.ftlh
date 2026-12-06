@@ -32,12 +32,11 @@
       <div class="grid">
         <#list guideTours as guideTour>
           <article class="card">
-            <a href="/guideTours/${guideTour.id?c}">
-              <img src="/thumbnails/${(guideTour.thumbnailUrl)!''}" alt="${guideTour.tourName}" width="200"
-                height="200">
-            </a>
             <div class="card-body">
               <h3><a href="/guideTours/${guideTour.id?c}">${guideTour.tourName}</a></h3>
+              <#if guideTour.getTourImage()?has_content>
+                <img src="${guideTour.getTourImage()}" alt="${guideTour.getTourName()}" class="img-fluid mb-3" style="max-height: 300px;">
+            </#if>
               <p class="meta">City: ${guideTour.tourCity}</p>
               <p class="meta">State: ${guideTour.tourState}</p>
               <p class="meta">Description: ${guideTour.tourDescription}</p>
