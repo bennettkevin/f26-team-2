@@ -47,7 +47,7 @@ public class Review {
     
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "guide_tour_id")
-    private GuideTour guideTourId;
+    private GuideTour guideTour;
     
 
     @NotNull
@@ -97,11 +97,11 @@ public class Review {
 
 
     public GuideTour getGuideTour(){
-        return guideTourId;
+        return guideTour;
     }
 
     public void setGuideTour(GuideTour guideTour){
-        this.guideTourId = guideTour;
+        this.guideTour = guideTour;
     }
 
     public Guide getGuide() {
