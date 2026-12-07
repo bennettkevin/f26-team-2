@@ -29,7 +29,10 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             ${slot.getStartTime().toString()?replace("T", " ")} – ${slot.getEndTime().toString()?replace("T", " ")}
                             <#if slot.getIsAvailable()>
-                                <span class="badge badge-success">Available</span> <button type="button" class="btn btn-primary">Book Now</button>
+                                <span class="badge badge-success">Available</span> 
+                                <form action="/customers/${customer.id}/bookings" method="post" enctype="application/x-www-form-urlencoded">
+                                    <button type="submit" class="btn btn-primary">Book Now</button>
+                                </form>
                             <#else>
                                 <span class="badge badge-secondary">Booked</span>
                             </#if>
