@@ -5,17 +5,22 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.example.LocalGuide.entity.Booking;
+import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.entity.Timeslot;
 import com.example.LocalGuide.repository.BookingRepository;
+import com.example.LocalGuide.repository.ReviewRepository;
+
 
 
 @Service
 public class BookingService {
     
 private final BookingRepository bookingRepository;
+private final ReviewRepository reviewRepository;    
 
-    public BookingService(BookingRepository bookingRepository) {
+    public BookingService(BookingRepository bookingRepository, ReviewRepository reviewRepository) {
         this.bookingRepository = bookingRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     public List<Booking> getAllBookings() {
@@ -40,6 +45,10 @@ private final BookingRepository bookingRepository;
 
      public Booking getBookingById(Long id) {
         return bookingRepository.findById(id).orElse(null);
+    }
+
+    public List<Booking> getBookingsById(Long id) {
+        return bookingRepository.findAllByCustomerIdOrderByIdDesc(id);
     }
 
     public Booking createBooking(Booking booking) {

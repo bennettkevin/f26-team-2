@@ -1,5 +1,9 @@
 package com.example.LocalGuide.mvc;
 
+import java.time.LocalDate;
+
+import javax.security.auth.login.LoginException;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,12 +14,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.LocalGuide.entity.Customer;
 import com.example.LocalGuide.entity.GuideTour;
+import com.example.LocalGuide.entity.Guide;
+import com.example.LocalGuide.entity.Review;
+import com.example.LocalGuide.entity.Booking;
 import com.example.LocalGuide.service.CustomerService;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
-
+import com.example.LocalGuide.service.BookingService;
+import com.example.LocalGuide.service.ReviewService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import com.example.LocalGuide.dto.ReviewResponse;
 
 @Controller
 //@RequestMapping("/customer")
@@ -24,12 +33,15 @@ public class CustomerUiController {
     private final CustomerService service;
     private final GuideTourService guideTourService;
     private final GuideService guideService;
-  
+    private final BookingService bookingService;
+    private final ReviewService reviewService;
 
-    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService) {
+    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService, ReviewService reviewService) {
         this.service = service;
         this.guideTourService = guideTourService;
         this.guideService = guideService;
+        this.bookingService = bookingService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping({"/"})
@@ -39,7 +51,17 @@ public class CustomerUiController {
 
     @GetMapping("/customers/customer-dash")
     public String viewCustomerDashboard(@RequestParam(required = false) String tourCity,
-      @RequestParam(required = false) String tourState, Model model) {
+      @RequestParam(required = false) String tourState, Model model, HttpSession session) {
+        Long userId;
+        try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
         model.addAttribute("guideTours", guideTourService.searchGuideTours(null, tourCity, tourState));
         model.addAttribute("tourCity", tourCity == null ? "" : tourCity);
         model.addAttribute("tourState", tourState == null ? "" : tourState);
@@ -47,10 +69,21 @@ public class CustomerUiController {
     }
 
     @GetMapping("/guideTours/{id}")
-  public String details(@PathVariable Long id, Model model) {
+  public String details(@PathVariable Long id, Model model, HttpSession session, @RequestParam(required = false) String replyText, @RequestParam(required = false) String comments) {
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+         Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
     try {
       GuideTour guideTour = guideTourService.getGuideTourById(id);
       model.addAttribute("guideTour", guideTour);
+      model.addAttribute("reviews", reviewService.getReviewByGuideId(id));
       return "customer/customer-nature-tour";
     } catch (RuntimeException exception) {
       model.addAttribute("errorMessage",
@@ -58,6 +91,39 @@ public class CustomerUiController {
       return "error";
     }
   }
+
+  @GetMapping ("/customers/{id}/bookings")
+  public String viewCustomerBookings(@PathVariable Long id, Model model, HttpSession session){
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
+        model.addAttribute("bookings", bookingService.getBookingsById(userId));
+          return "/customer/customer-subscriptions";
+  }
+
+@PostMapping ("customers/{id}/bookings")
+  public String createCustomerBooking(@PathVariable Long id, Model model, HttpSession session){
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
+        model.addAttribute("bookings", bookingService.getBookingsById(userId));
+          return "/customer/customer-subscriptions";
+  }
+
 
     @GetMapping("/customers/customer-login")
     public String viewCustomerLoginPage() {
@@ -70,8 +136,8 @@ public class CustomerUiController {
         try {
             Customer customer = service.authenticateCustomer(email, password);
             session.setAttribute("userId", customer.getId());
-            session.setAttribute("userRole", "customer");
-            return "redirect:/customers/" + customer.getId();
+            session.setAttribute("role", "customer");
+            return "redirect:/customers/customer-dash";
         } catch (RuntimeException exception) {
             model.addAttribute("errorMessage",
                     exception.getMessage() == null ? "Invalid email or password" : exception.getMessage());
@@ -82,23 +148,11 @@ public class CustomerUiController {
 
     @GetMapping("/customers/customer-registration")
     public String viewCustomerRegistrationPage(Model model) {
-          Customer customer = new Customer();
-    model.addAttribute("customer", customer);
     model.addAttribute("formTitle", "Add a Customer");
     model.addAttribute("formAction", "/customers");
         return "/customer/customer-registration";
     }
 
-
-    /*
-    @GetMapping("/{id}/customer-edit-profile.html")
-    public String editCustomerProfile(@PathVariable Long id, Model model) {
-        // Fetch the customer by ID and add to the model
-        // Customer customer = customerService.findById(id);
-        // model.addAttribute("customer", customer);
-        return "customer/customer-edit-profile";
-    }
-    */
 
     @GetMapping("/customers/{id}")
     public String viewCustomerProfile(@PathVariable Long id, Model model) {
@@ -119,6 +173,31 @@ public class CustomerUiController {
     return "redirect:/customers/" + createdCustomer.getId();
   }
 
+  /*@PostMapping("/reviews")
+  public String createReview(
+            @Valid ReviewResponse response) {
+    ReviewResponse createdReview = reviewService.createReviewResponse(response);
+    return "redirect:/guideTours/" + createdReview.guideTour().getId();
+  }
+*/
+
+@PostMapping("/reviews")
+    public String createReview(
+            @Valid ReviewResponse response,
+            HttpSession session,
+          @ModelAttribute Booking booking) {
+              Long userId;
+              Long bookingId = response.bookingId();
+              try{
+                userId = UiSession.requireId(session, "customer");
+              }
+              catch(LoginException e){
+                return "redirect:/customers/customer-login";
+              }
+              reviewService.createReviewResponse(bookingId, response);
+        return "redirect:/customers/my-sessions?status=completed";
+    }
+
   @GetMapping("/customers/{id}/edit")
   public String editForm(@PathVariable() Long id, Model model) {
     Customer customer = service.getCustomerById(id);
@@ -137,7 +216,7 @@ public class CustomerUiController {
   @PostMapping("/customers/{id}/delete")
   public String deleteCustomer(@PathVariable Long id) {
     service.deleteCustomer(id);
-    return "redirect:/customers/customer-registration";
+    return "redirect:/";
   }
 
 

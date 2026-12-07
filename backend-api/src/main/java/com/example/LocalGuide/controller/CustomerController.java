@@ -94,4 +94,10 @@ public class CustomerController {
     public List<Review> getAllReviews(@PathVariable Long id) {
         return reviewService.getAllReviews();
     }
+
+    @PostMapping ("/reviews") 
+    @ResponseStatus(HttpStatus.CREATED)
+    public Review createReview(@PathVariable Long id, @Valid @RequestBody Review review) {
+        return reviewService.createReview(review);
+    }
 }
