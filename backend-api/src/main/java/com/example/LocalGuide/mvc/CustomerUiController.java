@@ -17,6 +17,7 @@ import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.entity.Guide;
 import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.entity.Booking;
+import com.example.LocalGuide.entity.Timeslot;
 import com.example.LocalGuide.service.CustomerService;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
@@ -25,6 +26,8 @@ import com.example.LocalGuide.service.ReviewService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import com.example.LocalGuide.dto.ReviewResponse;
+import com.example.LocalGuide.dto.bookingResponse;
+
 
 @Controller
 //@RequestMapping("/customer")
@@ -108,21 +111,22 @@ public class CustomerUiController {
           return "/customer/customer-subscriptions";
   }
 
-@PostMapping ("customers/{id}/bookings")
-  public String createCustomerBooking(@PathVariable Long id, Model model, HttpSession session){
-    Long userId;
-    try{
-          userId = UiSession.requireId(session, "customer");
-        }
-        catch(LoginException e){
-          model.addAttribute("error", e.getMessage());
-          return "redirect:/customers/customer-login";
-        }
-        Customer customer = service.getCustomerById(userId);
-        model.addAttribute("customer", customer);
-        model.addAttribute("bookings", bookingService.getBookingsById(userId));
-          return "/customer/customer-subscriptions";
-  }
+
+  @PostMapping("customers/{id}/bookings")
+    public String createBooking(@Valid bookingResponse response,
+            HttpSession session,
+          @ModelAttribute Timeslot timeslot) {
+      Long userId;
+              Long timeslotId = response.timeslotId();
+              try{
+                userId = UiSession.requireId(session, "customer");
+              }
+              catch(LoginException e){
+                return "redirect:/customers/customer-login";
+              }
+        bookingService.createBookingResponse(timeslotId, response, userId, session);
+        return "redirect:/customers/customer-subscriptions";
+    }
 
 
     @GetMapping("/customers/customer-login")
@@ -173,13 +177,6 @@ public class CustomerUiController {
     return "redirect:/customers/" + createdCustomer.getId();
   }
 
-  /*@PostMapping("/reviews")
-  public String createReview(
-            @Valid ReviewResponse response) {
-    ReviewResponse createdReview = reviewService.createReviewResponse(response);
-    return "redirect:/guideTours/" + createdReview.guideTour().getId();
-  }
-*/
 
 @PostMapping("/reviews")
     public String createReview(
@@ -195,7 +192,7 @@ public class CustomerUiController {
                 return "redirect:/customers/customer-login";
               }
               reviewService.createReviewResponse(bookingId, response);
-        return "redirect:/customers/my-sessions?status=completed";
+        return "redirect:/guideTours/" + booking.getGuideTour().getId();
     }
 
   @GetMapping("/customers/{id}/edit")
@@ -216,6 +213,12 @@ public class CustomerUiController {
   @PostMapping("/customers/{id}/delete")
   public String deleteCustomer(@PathVariable Long id) {
     service.deleteCustomer(id);
+    return "redirect:/";
+  }
+
+  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
+  public String deleteBooking(@PathVariable Long bookingId) {
+    bookingService.deleteBooking(bookingId);
     return "redirect:/";
   }
 

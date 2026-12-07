@@ -18,6 +18,9 @@
                   <input type="text" name="comments" placeholder="Write a review">
                   <button type="submit">Submit Review</button>
                 </form>
+                <form action="/customers/${customer.id}/bookings/${booking.id}/delete" method="post" enctype="application/x-www-form-urlencoded">
+                  <button type="submit">Delete Booking</button>
+                </form>
               </#list>
             </ul>
           <#else>
