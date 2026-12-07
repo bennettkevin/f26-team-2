@@ -95,6 +95,7 @@ public class Review {
         this.customer = customer;
     }
 
+
     public GuideTour getGuideTour(){
         return guideTourId;
     }
@@ -118,4 +119,6 @@ public class Review {
     public void setBooking(Booking booking) {
         this.bookingId = booking;
     }
+
+
 }

@@ -11,6 +11,13 @@
             <ul>
               <#list customer.getBookings() as booking>
                 <li>${booking.title} - ${booking.state} - ${booking.city}, ${booking.description}</li>
+                <form action="/reviews" method="post" enctype="application/x-www-form-urlencoded">
+                  <input type="hidden" name="customerId" value="${customer.id}">
+                  <input type="hidden" name="guideId" value="${booking.guide.id}">
+                  <input type="hidden" name="bookingId" value="${booking.id}">
+                  <input type="text" name="comments" placeholder="Write a review">
+                  <button type="submit">Submit Review</button>
+                </form>
               </#list>
             </ul>
           <#else>

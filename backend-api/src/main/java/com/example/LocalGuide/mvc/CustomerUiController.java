@@ -1,5 +1,7 @@
 package com.example.LocalGuide.mvc;
 
+import java.time.LocalDate;
+
 import javax.security.auth.login.LoginException;
 
 import org.springframework.stereotype.Controller;
@@ -12,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.LocalGuide.entity.Customer;
 import com.example.LocalGuide.entity.GuideTour;
+import com.example.LocalGuide.entity.Guide;
 import com.example.LocalGuide.entity.Review;
+import com.example.LocalGuide.entity.Booking;
 import com.example.LocalGuide.service.CustomerService;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
@@ -20,6 +24,7 @@ import com.example.LocalGuide.service.BookingService;
 import com.example.LocalGuide.service.ReviewService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import com.example.LocalGuide.dto.ReviewResponse;
 
 @Controller
 //@RequestMapping("/customer")
@@ -103,6 +108,23 @@ public class CustomerUiController {
           return "/customer/customer-subscriptions";
   }
 
+@PostMapping ("customers/{id}/bookings")
+  public String createCustomerBooking(@PathVariable Long id, Model model, HttpSession session){
+    Long userId;
+    try{
+          userId = UiSession.requireId(session, "customer");
+        }
+        catch(LoginException e){
+          model.addAttribute("error", e.getMessage());
+          return "redirect:/customers/customer-login";
+        }
+        Customer customer = service.getCustomerById(userId);
+        model.addAttribute("customer", customer);
+        model.addAttribute("bookings", bookingService.getBookingsById(userId));
+          return "/customer/customer-subscriptions";
+  }
+
+
     @GetMapping("/customers/customer-login")
     public String viewCustomerLoginPage() {
         return "/customer/customer-login";
@@ -150,6 +172,31 @@ public class CustomerUiController {
     Customer createdCustomer = service.createCustomer(customer);
     return "redirect:/customers/" + createdCustomer.getId();
   }
+
+  /*@PostMapping("/reviews")
+  public String createReview(
+            @Valid ReviewResponse response) {
+    ReviewResponse createdReview = reviewService.createReviewResponse(response);
+    return "redirect:/guideTours/" + createdReview.guideTour().getId();
+  }
+*/
+
+@PostMapping("/reviews")
+    public String createReview(
+            @Valid ReviewResponse response,
+            HttpSession session,
+          @ModelAttribute Booking booking) {
+              Long userId;
+              Long bookingId = response.bookingId();
+              try{
+                userId = UiSession.requireId(session, "customer");
+              }
+              catch(LoginException e){
+                return "redirect:/customers/customer-login";
+              }
+              reviewService.createReviewResponse(bookingId, response);
+        return "redirect:/customers/my-sessions?status=completed";
+    }
 
   @GetMapping("/customers/{id}/edit")
   public String editForm(@PathVariable() Long id, Model model) {

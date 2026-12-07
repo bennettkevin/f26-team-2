@@ -60,6 +60,11 @@ public class Booking {
     @JoinColumn(name = "guide_id", nullable = false)
     private Guide guide;
 
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "guide_tour_id", nullable = false)
+    private GuideTour guideTour;
+
     @OneToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "timeslot_id", nullable = true, unique = true)
     private Timeslot timeslot;
@@ -138,6 +143,14 @@ public class Booking {
 
     public void setGuide(Guide guide) {
         this.guide = guide;
+    }
+
+    public GuideTour getGuideTour() {
+        return guideTour;
+    }
+
+    public void setGuideTour(GuideTour guideTour) {
+        this.guideTour = guideTour;
     }
 
     public Timeslot getTimeslot() {
