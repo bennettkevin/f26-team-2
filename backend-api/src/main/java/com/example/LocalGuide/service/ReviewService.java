@@ -1,19 +1,25 @@
 package com.example.LocalGuide.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.repository.ReviewRepository;
+import com.example.LocalGuide.entity.Booking;
+import com.example.LocalGuide.repository.BookingRepository;
+import com.example.LocalGuide.dto.ReviewResponse;
 
 @Service
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
+    private final BookingRepository bookingRepository;
 
-    public ReviewService(ReviewRepository reviewRepository) {
+    public ReviewService(ReviewRepository reviewRepository, BookingRepository bookingRepository) {
         this.reviewRepository = reviewRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     public List<Review> getAllReviews() {
@@ -33,8 +39,8 @@ public class ReviewService {
         return reviewRepository.findAllByGuideIdOrderByReviewDateDescIdDesc(guideId);
     }
 
-    public List<Review> getReviewByGuideTourId(Long guidTourId) {
-        return reviewRepository.findByGuideTourId(guidTourId);
+    public List<Review> getReviewByGuideTourId(Long guideTourId) {
+        return reviewRepository.findByGuideTourId(guideTourId);
     }
 
     public Review getReviewById(Long id) {
@@ -43,6 +49,32 @@ public class ReviewService {
 
     public Review createReview(Review review) {
         return reviewRepository.save(review);
+    }
+
+    /* 
+    public ReviewResponse createReviewResponse(ReviewResponse response) {
+        Review review = new Review();
+        review.setReviewDate(response.reviewDate());
+        review.setCustomer(response.customer());
+        review.setGuide(response.guide());
+        review.setBooking(response.booking());
+        return ReviewResponse.from(reviewRepository.save(review));
+    }
+        */
+
+    public ReviewResponse createReviewResponse(Long bookingId, ReviewResponse response) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + bookingId));
+        
+        Review review = new Review();
+        review.setBooking(booking);
+        review.setCustomer(booking.getCustomer());
+        review.setGuide(booking.getGuide());
+        review.setComments(response.comments());
+        review.setReviewDate(LocalDateTime.now());
+        review.setGuideTour(booking.getGuideTour());
+        booking.setReview(review);
+        return ReviewResponse.from(reviewRepository.save(review));
     }
 
     public Review updateReview(Long id, Review updatedReview) {

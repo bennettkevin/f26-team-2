@@ -25,6 +25,11 @@ public class ReviewController {
         return reviewService.getReviewById(id);
     }
 
+    @PostMapping("/")
+    public Review createReview(@RequestBody Review review){
+        return reviewService.createReview(review);
+    }
+
     @PostMapping("/{id}/replies")
     public Review replyToReview(@PathVariable Long id, @RequestBody Review updatedReview) {
         return reviewService.updateReview(id, updatedReview);
