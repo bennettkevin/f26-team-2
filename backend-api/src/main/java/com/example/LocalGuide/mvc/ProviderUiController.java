@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.example.LocalGuide.dto.GuideStatisticsResponse;
 import com.example.LocalGuide.entity.Guide;
 import com.example.LocalGuide.entity.GuideTour;
+import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.entity.Timeslot;
 import com.example.LocalGuide.service.GuideService;
 import com.example.LocalGuide.service.GuideTourService;
+import com.example.LocalGuide.service.ReviewService;
 import com.example.LocalGuide.service.TimeslotService;
 
 import jakarta.servlet.http.HttpSession;
@@ -29,11 +31,13 @@ public class ProviderUiController {
     GuideService guideService;
     GuideTourService guideTourService;
     TimeslotService timeSlotService;
+    ReviewService reviewService;
 
-    public ProviderUiController(GuideService guideService, GuideTourService guideTourService, TimeslotService timeSlotService) {
+    public ProviderUiController(GuideService guideService, GuideTourService guideTourService, TimeslotService timeSlotService, ReviewService reviewService) {
         this.guideService = guideService;
         this.guideTourService = guideTourService;
         this.timeSlotService = timeSlotService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/login")
@@ -113,6 +117,8 @@ public class ProviderUiController {
 
         model.addAttribute("guideTour", guideTourService.getGuideTourById(tourId));
         model.addAttribute("guide", guideService.getGuideById(userId));
+        model.addAttribute("reviews", reviewService.getRecentReviewsByGuideTourId(tourId));
+        model.addAttribute("reviewCount", reviewService.countReviewsByGuideTourId(tourId));
         return "provider/view-tour";
     }
 
@@ -136,6 +142,56 @@ public class ProviderUiController {
         model.addAttribute("guideTour", guideTour);
         model.addAttribute("guide", guideService.getGuideById(userId));
         return "provider/edit-tour";
+    }
+
+    @GetMapping("/tour/{tourId}/reviews")
+    public String tourReviews(@PathVariable Long tourId, HttpSession session, Model model){
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } 
+        catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        GuideTour guideTour = guideTourService.getGuideTourById(tourId);
+        if (guideTour == null || !guideTour.getGuide().getId().equals(userId)) {
+            model.addAttribute("error", "You do not have permission to view reviews for this tour.");
+            return "provider/provider-login";
+        }
+
+        model.addAttribute("guideTour", guideTour);
+        model.addAttribute("guide", guideService.getGuideById(userId));
+        model.addAttribute("reviews", reviewService.getAllReviewsByGuideTourId(tourId));
+        return "provider/tour-reviews";
+    }
+
+    @PostMapping("/tour/{tourId}/reviews/{reviewId}/reply")
+    public String replyToReview(@PathVariable Long tourId, @PathVariable Long reviewId, @RequestParam String replyText, HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } 
+        catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        GuideTour guideTour = guideTourService.getGuideTourById(tourId);
+        if (guideTour == null || !guideTour.getGuide().getId().equals(userId)) {
+            model.addAttribute("error", "You do not have permission to reply to reviews for this tour.");
+            return "provider/provider-login";
+        }
+        
+        Review review = reviewService.getReviewById(reviewId);
+        if (review == null || !review.getGuideTour().getId().equals(tourId)) {
+            model.addAttribute("error", "Review not found or does not belong to this tour.");
+            return "provider/provider-login";
+        }
+
+        reviewService.replyToReview(reviewId, replyText);
+        return "redirect:/provider/tour/" + tourId + "/reviews";
     }
 
     @PostMapping("/register")

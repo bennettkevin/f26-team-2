@@ -5,11 +5,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.example.LocalGuide.entity.Review;
-import com.example.LocalGuide.repository.ReviewRepository;
-import com.example.LocalGuide.entity.Booking;
-import com.example.LocalGuide.repository.BookingRepository;
 import com.example.LocalGuide.dto.ReviewResponse;
+import com.example.LocalGuide.entity.Booking;
+import com.example.LocalGuide.entity.Review;
+import com.example.LocalGuide.repository.BookingRepository;
+import com.example.LocalGuide.repository.ReviewRepository;
 
 @Service
 public class ReviewService {
@@ -41,6 +41,27 @@ public class ReviewService {
 
     public List<Review> getReviewByGuideTourId(Long guideTourId) {
         return reviewRepository.findByGuideTourId(guideTourId);
+    }
+
+    public List<Review> getRecentReviewsByGuideTourId(Long guideTourId) {
+        return reviewRepository.findTop2ByGuideTourIdOrderByReviewDateDescIdDesc(guideTourId);
+    }
+
+    public List<Review> getAllReviewsByGuideTourId(Long guideTourId) {
+        return reviewRepository.findAllByGuideTourIdOrderByReviewDateDescIdDesc(guideTourId);
+    }
+
+    public long countReviewsByGuideTourId(Long guideTourId) {
+        return reviewRepository.countByGuideTourId(guideTourId);
+    }
+
+    public Review replyToReview(Long reviewId, String replyText) {
+        Review review = reviewRepository.findById(reviewId).orElse(null);
+        if (review != null) {
+            review.setReplyText(replyText);
+            return reviewRepository.save(review);
+        }
+        return null;
     }
 
     public Review getReviewById(Long id) {
