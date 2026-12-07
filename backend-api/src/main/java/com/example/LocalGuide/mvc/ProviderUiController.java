@@ -1,5 +1,6 @@
 package com.example.LocalGuide.mvc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.security.auth.login.LoginException;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.LocalGuide.dto.GuideStatisticsResponse;
+import com.example.LocalGuide.dto.GuideTourStatisticsResponse;
 import com.example.LocalGuide.entity.Guide;
 import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.entity.Review;
@@ -76,10 +78,19 @@ public class ProviderUiController {
         
         Guide guide = guideService.getGuideById(userId);
         GuideStatisticsResponse statistics = guideService.getGuideStatistics(userId);
-        model.addAttribute("labels", List.of("Total Tours", "Total Timeslots", "Available Timeslots", "Booked Timeslots"));
-        model.addAttribute("statistics", List.of(statistics.totalTours(), statistics.totalTimeslots(), statistics.availableTimeslots(), statistics.unavailableTimeslots()));
+        model.addAttribute("statistics", statistics);
+        //model.addAttribute("labels", List.of("Total Tours", "Total Timeslots", "Available Timeslots", "Booked Timeslots"));
+        //model.addAttribute("statistics", List.of(statistics.totalTours(), statistics.totalTimeslots(), statistics.availableTimeslots(), statistics.unavailableTimeslots()));
         
         model.addAttribute("guide", guide);
+
+        List<GuideTour> tours = guideTourService.getGuideToursByGuideId(userId);
+        List<GuideTourStatisticsResponse> tourStats = new ArrayList<>();
+        for (GuideTour tour : tours) {
+            tourStats.add(guideTourService.getGuideTourStatistics(tour));
+        }
+
+        model.addAttribute("tourStats", tourStats);
 
         return "provider/provider-statistics";
     }
