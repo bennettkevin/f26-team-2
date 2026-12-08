@@ -20,7 +20,7 @@
         </dl>
 
         <div class="actions">
-          <a href="/customers/${customer.id}/edit" class="button">Edit Profile</a>
+          <a href="/customers/${customer.id}/edit" class="btn btn-primary m-3">Edit Profile</a>
         </div>
         <form action="/customers/${customer.id}/delete" method="post"
                 onsubmit="return confirm('Delete your account and all of your services? This cannot be undone.');">
