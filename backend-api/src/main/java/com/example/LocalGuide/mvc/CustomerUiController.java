@@ -24,6 +24,7 @@ import com.example.LocalGuide.service.GuideTourService;
 import com.example.LocalGuide.service.BookingService;
 import com.example.LocalGuide.service.ReviewService;
 import com.example.LocalGuide.service.TimeslotService;
+import com.example.LocalGuide.repository.TimeslotRepository;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import com.example.LocalGuide.dto.ReviewResponse;
@@ -40,14 +41,16 @@ public class CustomerUiController {
     private final BookingService bookingService;
     private final ReviewService reviewService;
     private final TimeslotService timeslotService;
+    private final TimeslotRepository timeslotRepository;
 
-    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService, ReviewService reviewService, TimeslotService timeslotService) {
+    public CustomerUiController(CustomerService service, GuideTourService guideTourService, GuideService guideService, BookingService bookingService, ReviewService reviewService, TimeslotService timeslotService, TimeslotRepository timeslotRepository) {
         this.service = service;
         this.guideTourService = guideTourService;
         this.guideService = guideService;
         this.bookingService = bookingService;
         this.reviewService = reviewService;
         this.timeslotService = timeslotService;
+        this.timeslotRepository = timeslotRepository;
     }
 
     @GetMapping({"/"})
@@ -185,9 +188,11 @@ public class CustomerUiController {
     public String createReview(
             @Valid ReviewResponse response,
             HttpSession session,
-          @ModelAttribute Booking booking) {
+          Model model) {
               Long userId;
               Long bookingId = response.bookingId();
+             GuideTour guideTour = bookingService.getBookingById(bookingId).getGuideTour();
+             Long guideTourId = guideTour.getId();
               try{
                 userId = UiSession.requireId(session, "customer");
               }
@@ -195,7 +200,7 @@ public class CustomerUiController {
                 return "redirect:/customers/customer-login";
               }
               reviewService.createReviewResponse(bookingId, response);
-        return "redirect:/guideTours/" + response.guideTour().getId();
+        return "redirect:/guideTours/" + guideTourId;
     }
 
   @GetMapping("/customers/{id}/edit")
@@ -228,16 +233,47 @@ public class CustomerUiController {
  */
     
 
-   
+   /*
+  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
+  public String deleteBooking(@PathVariable Long bookingId) {
+    Booking booking = bookingService.getBookingById(bookingId);
+    Timeslot updatedTimeslot = timeslotService.getTimeslotById(booking.getTimeslot().getId());
+    updatedTimeslot.setIsAvailable(true);
+    timeslotRepository.save(updatedTimeslot);
+    bookingService.deleteBooking(bookingId);
+    return "redirect:/customers/{id}/bookings";
+  }
+  */
+
+/*
   @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
   public String deleteBooking(@PathVariable Long bookingId, HttpSession session, Long timeSlotId,
           @ModelAttribute Timeslot timeslot) {
-            bookingService.deleteBooking(bookingId);
+    
+    bookingService.deleteBooking(bookingId);
     Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeSlotId);
     updatedTimeslot.setIsAvailable(true);
     timeslotService.updateTimeslot(updatedTimeslot.getId(), updatedTimeslot);
     return "redirect:/customers/{id}/bookings";
   }
-  
+    */
+
+  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
+  public String deleteBooking(@PathVariable Long bookingId, HttpSession session, Long timeSlotId,
+          @ModelAttribute Timeslot timeslot) {
+    
+    bookingService.deleteBooking(bookingId);
+    Long userId;
+    try{
+                userId = UiSession.requireId(session, "customer");
+              }
+              catch(LoginException e){
+                return "redirect:/customers/customer-login";
+              }
+    Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeSlotId);
+    updatedTimeslot.setIsAvailable(true);
+    timeslotService.updateTimeslot(updatedTimeslot.getId(), updatedTimeslot);
+    return "redirect:/customers/" + userId + "/bookings";
+  }
 
 }

@@ -101,6 +101,7 @@ private final CustomerRepository customerRepository;
         return null;
     }
 
+    /* 
     @Transactional 
     public void deleteBooking(Long id) {
         Booking booking = bookingRepository.findById(id).orElse(null);
@@ -109,6 +110,27 @@ private final CustomerRepository customerRepository;
             if (timeslot != null) {
                 timeslot.setIsAvailable(true);
                 timeslotRepository.save(timeslot);
+                booking.setTimeslot(null);
+            }
+            bookingRepository.deleteById(id);
+        }
+    } 
+        */
+
+    @Transactional 
+    public void deleteBooking(Long id) {
+        Booking booking = bookingRepository.findById(id).orElse(null);
+        if (booking != null) {
+            Timeslot timeslot = booking.getTimeslot();
+            if (timeslot != null) {
+                timeslot.setIsAvailable(true);
+                timeslotRepository.save(timeslot);
+                booking.setTimeslot(null);
+            }
+            Customer customer = booking.getCustomer();
+            if (customer != null) {
+                customer.getBookings().remove(booking);
+                customerRepository.save(customer); 
             }
             bookingRepository.deleteById(id);
         }
