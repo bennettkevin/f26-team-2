@@ -47,6 +47,41 @@ public class ProviderUiController {
         return "provider/provider-login";
     }
 
+    @GetMapping("/edit-profile")
+    public String editProfile(HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        model.addAttribute("guide", guideService.getGuideById(userId));
+        return "provider/edit-profile";
+    }
+
+    @PostMapping("/edit-profile")
+    public String submitProfileChanges(@ModelAttribute Guide updatedGuide, HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        Guide existing = guideService.getGuideById(userId);
+
+        // Keep the existing password if its left blank.
+        if (updatedGuide.getPassword() == null || updatedGuide.getPassword().isBlank()) {
+            updatedGuide.setPassword(existing.getPassword());
+        }
+
+        guideService.updateGuide(userId, updatedGuide);
+        return "redirect:/provider/dashboard";
+    }
+
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
         Long userId;

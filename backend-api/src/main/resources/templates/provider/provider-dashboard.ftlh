@@ -4,9 +4,18 @@
         <div class="card bg-secondary m-3 p-2">
             <h2>Services</h2>
             <#if guide??>
-                <h3>Welcome, ${guide.getFName()!}</h3>
+                <div class="d-flex align-items-center">
+                    <#if guide.getProfilePicture()?has_content>
+                        <img src="${guide.getProfilePicture()}" alt="${guide.getFName()!} ${guide.getLName()!}"
+                             class="rounded-circle mr-3" style="max-height: 250px; max-width: 250px; object-fit: cover;">
+                    </#if>
+                    <h3 class="m-0 b-0">Welcome, ${guide.getFName()!}</h3>
+                </div>
             </#if>
-            <p><a href="/provider/statistics" class="btn btn-primary">Statistics Page</a></p>
+            <p>
+                <a href="/provider/statistics" class="btn btn-primary">Statistics Page</a>
+                <a href="/provider/edit-profile" class="btn btn-primary">Edit Profile</a>
+            </p>
             <div class="d-flex flex-wrap justify-content-center m-3 p-2">
                 <#if tours?? && (tours?size> 0)>
                     <#list tours as tour>

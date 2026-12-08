@@ -12,6 +12,7 @@
                     <p>Email: <input type="email" name="email" placeholder="EX: john.doe@example.com" maxlength="100"
                             required /></p>
                     <p>Password: <input type="password" name="password" maxlength="100" required /></p>
+                    <p>Profile picture link: <input type="url" name="profilePicture" placeholder="EX: https://example.com/me.jpeg" /></p>
                     <h2>Bio:</h2>
                     <textarea name="bio" style="height: 100px;" class="form-control" maxlength="300"
                         placeholder="Enter a brief bio about yourself." required></textarea>

@@ -16,7 +16,7 @@
                     <h3>Description:</h3>
                     <textarea name="tourDescription" class="form-control" maxlength="500" style="height: 100px;"
                         required>${guideTour.getTourDescription()!}</textarea>
-                    <p class="mt-2">Price: $<input type="number" name="tourPrice" value="${guideTour.getTourPrice()?c}"
+                    <p class="mt-2">Price: $<input type="number" name="tourPrice" value='${guideTour.getTourPrice()?string["0.00"]}'
                             min="0" step="0.01" required /></p>
                     <button type="submit" class="btn btn-primary">Save Details</button>
                 </form>
