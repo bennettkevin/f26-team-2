@@ -25,6 +25,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByCityAndStateContainingIgnoreCase(String city, String state);
 
+    Optional<Booking> findById(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select booking from Booking booking "

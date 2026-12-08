@@ -31,6 +31,11 @@
                             <#if slot.getIsAvailable()>
                                 <span class="badge badge-success">Available</span> 
                                 <form action="/customers/${customer.id}/bookings" method="post" enctype="application/x-www-form-urlencoded">
+                                    <input type="hidden" name="timeslotId" value="${slot.id}">
+                                    <input type="hidden" name="guideTourId" value="${guideTour.id}">
+                                    <input type="hidden" name="bookingTimeId" value="${slot.startTime}">
+                                    <input type="hidden" name="guideId" value="${guideTour.guide.id}">
+                                    <input type="hidden" name="timeslotId" value="${slot.id}">
                                     <button type="submit" class="btn btn-primary">Book Now</button>
                                 </form>
                             <#else>
@@ -50,8 +55,11 @@
                         <li class="list-group-item">
                             <strong>${review.getCustomer().getFName()} ${review.getCustomer().getLName()}</strong>
                             <p>${review.getComments()}</p>
-                            <strong>${review.getGuide().getFName()} ${review.getGuide().getLName()} reply:</strong>
+                            <#if review.getReplyText()?has_content>
+                                <strong>Guide Reply:</strong>
+                                <strong>${review.getGuide().getFName()} ${review.getGuide().getLName()} reply:</strong>
                             <p>${review.getReplyText()}</p>
+                            </#if>
                         </li>
                     </#list>
                 </ul>

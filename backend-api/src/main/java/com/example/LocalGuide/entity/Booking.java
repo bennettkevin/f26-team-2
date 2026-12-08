@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -65,11 +66,11 @@ public class Booking {
     @JoinColumn(name = "guide_tour_id", nullable = false)
     private GuideTour guideTour;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "timeslot_id", nullable = true, unique = true)
     private Timeslot timeslot;
 
-    @OneToOne(mappedBy = "bookingId", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "bookingId", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     @JsonIgnore
     private Review review;
 
