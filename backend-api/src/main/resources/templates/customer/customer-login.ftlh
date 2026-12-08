@@ -11,6 +11,7 @@
                         <label for="password">Password: </label><input type="password" id="password" name="password"
                             required></input> </p>
                         <button type="submit" class="btn btn-primary">Login</button>
+                        <p>Don't have an account? <a href="/customers/customer-registration">Register here</a></p>
                     </div>
                 </form>
             </div>
