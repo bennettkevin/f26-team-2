@@ -19,6 +19,8 @@
             <dd>${guideTour.tourCity}</dd>
             <dt>State</dt>
             <dd>${guideTour.tourState}</dd>
+            <dt>Price</dt>
+            <dd>Price: $${guideTour.tourPrice?string["0.00"]}</dd>
           </dl>
         </div>
 
