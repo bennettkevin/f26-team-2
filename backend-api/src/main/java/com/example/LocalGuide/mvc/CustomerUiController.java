@@ -195,8 +195,7 @@ public class CustomerUiController {
                 return "redirect:/customers/customer-login";
               }
               reviewService.createReviewResponse(bookingId, response);
-        //return "redirect:/guideTours/" + response.guideTour().getId();
-        return "redirect:/customers/customer-subscriptions";
+        return "redirect:/guideTours/" + response.guideTour().getId();
     }
 
   @GetMapping("/customers/{id}/edit")
@@ -220,22 +219,25 @@ public class CustomerUiController {
     return "redirect:/";
   }
 
+  /* 
   @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
   public String deleteBooking(@PathVariable Long bookingId) {
     bookingService.deleteBooking(bookingId);
-    return "redirect:/customers/customer-subscriptions";
+    return "redirect:/customers/{id}/bookings";
   }
+ */
+    
 
-  /* 
+   
   @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
-  public String deleteBooking(@PathVariable Long bookingId, HttpSession session,
+  public String deleteBooking(@PathVariable Long bookingId, HttpSession session, Long timeSlotId,
           @ModelAttribute Timeslot timeslot) {
-    bookingService.deleteBooking(bookingId);
-    Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeslot.getId());
+            bookingService.deleteBooking(bookingId);
+    Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeSlotId);
     updatedTimeslot.setIsAvailable(true);
     timeslotService.updateTimeslot(updatedTimeslot.getId(), updatedTimeslot);
-    return "redirect:/customers/customer-subscriptions";
+    return "redirect:/customers/{id}/bookings";
   }
-    */
+  
 
 }

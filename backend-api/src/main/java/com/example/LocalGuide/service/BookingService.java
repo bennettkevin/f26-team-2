@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
 
 
-
 @Service
 public class BookingService {
     
@@ -67,6 +66,7 @@ private final CustomerRepository customerRepository;
         return bookingRepository.save(booking);
     }
 
+    @Transactional 
     public bookingResponse createBookingResponse(Long timeslotId, bookingResponse response, Long customerId, HttpSession session) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found with id: " + customerId));
@@ -85,7 +85,6 @@ private final CustomerRepository customerRepository;
     booking.setTimeslot(timeslot.getId() != null ? timeslot : null);
     booking.setDescription(timeslot.getGuideTour().getTourDescription());
     timeslot.setIsAvailable(false);
-    timeslotRepository.save(timeslot);
         return bookingResponse.from(bookingRepository.save(booking));
     }
 
@@ -102,8 +101,17 @@ private final CustomerRepository customerRepository;
         return null;
     }
 
+    @Transactional 
     public void deleteBooking(Long id) {
-        bookingRepository.deleteById(id);
+        Booking booking = bookingRepository.findById(id).orElse(null);
+        if (booking != null) {
+            Timeslot timeslot = booking.getTimeslot();
+            if (timeslot != null) {
+                timeslot.setIsAvailable(true);
+                timeslotRepository.save(timeslot);
+            }
+            bookingRepository.deleteById(id);
+        }
     }
 
 }
