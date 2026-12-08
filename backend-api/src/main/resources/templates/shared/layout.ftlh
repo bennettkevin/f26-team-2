@@ -22,6 +22,7 @@
           </#if>
           <#if guide??>
           <a href="/provider/dashboard" class="m-3 p-2">Dashboard</a>
+          <a href="/provider/profile" class="m-3 p-2">Profile</a>
           <a href="/provider/logout" class="m-3 p-2">Logout</a>
           </#if>
           <#if !guide?? && !customer??>

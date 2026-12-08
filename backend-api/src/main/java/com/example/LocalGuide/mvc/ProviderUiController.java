@@ -47,6 +47,21 @@ public class ProviderUiController {
         return "provider/provider-login";
     }
 
+    @GetMapping("/profile")
+    public String profile(HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        model.addAttribute("guide", guideService.getGuideById(userId));
+
+        return "/provider/provider-profile";
+    }
+
     @GetMapping("/edit-profile")
     public String editProfile(HttpSession session, Model model) {
         Long userId;
