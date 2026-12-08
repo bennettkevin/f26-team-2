@@ -2,6 +2,9 @@
     <@l.page title="Customer Profile" active="profile">
     <div>
       <div>
+        <#if customer.getProfilePicture()?has_content>
+          <img src="${customer.getProfilePicture()}" alt="Profile Image" class="img-fluid mb-3" style="max-height: 300px;">
+        </#if>
         <h1>${customer.FName!""} ${customer.LName!""}</h1>
         <dl>
           <dt>City</dt>
