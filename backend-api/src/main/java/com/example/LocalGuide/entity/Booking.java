@@ -66,7 +66,7 @@ public class Booking {
     @JoinColumn(name = "guide_tour_id", nullable = false)
     private GuideTour guideTour;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "timeslot_id", nullable = true, unique = true)
     private Timeslot timeslot;
 

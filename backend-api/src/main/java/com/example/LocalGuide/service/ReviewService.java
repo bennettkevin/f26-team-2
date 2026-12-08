@@ -7,19 +7,23 @@ import org.springframework.stereotype.Service;
 
 import com.example.LocalGuide.dto.ReviewResponse;
 import com.example.LocalGuide.entity.Booking;
+import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.entity.Review;
 import com.example.LocalGuide.repository.BookingRepository;
 import com.example.LocalGuide.repository.ReviewRepository;
+import com.example.LocalGuide.repository.GuideTourRepository;
 
 @Service
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final BookingRepository bookingRepository;
+    private final GuideTourRepository guideTourRepository;
 
-    public ReviewService(ReviewRepository reviewRepository, BookingRepository bookingRepository) {
+    public ReviewService(ReviewRepository reviewRepository, BookingRepository bookingRepository, GuideTourRepository guideTourRepository) {
         this.reviewRepository = reviewRepository;
         this.bookingRepository = bookingRepository;
+        this.guideTourRepository = guideTourRepository;
     }
 
     public List<Review> getAllReviews() {
@@ -72,16 +76,6 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-    /* 
-    public ReviewResponse createReviewResponse(ReviewResponse response) {
-        Review review = new Review();
-        review.setReviewDate(response.reviewDate());
-        review.setCustomer(response.customer());
-        review.setGuide(response.guide());
-        review.setBooking(response.booking());
-        return ReviewResponse.from(reviewRepository.save(review));
-    }
-        */
 
     public ReviewResponse createReviewResponse(Long bookingId, ReviewResponse response) {
         Booking booking = bookingRepository.findById(bookingId)

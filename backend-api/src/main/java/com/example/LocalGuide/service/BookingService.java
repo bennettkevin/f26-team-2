@@ -16,6 +16,7 @@ import com.example.LocalGuide.repository.ReviewRepository;
 import com.example.LocalGuide.repository.TimeslotRepository;
 import com.example.LocalGuide.repository.CustomerRepository;
 import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.Transactional;
 
 
 

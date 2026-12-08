@@ -55,12 +55,11 @@
                         <li class="list-group-item">
                             <strong>${review.getCustomer().getFName()} ${review.getCustomer().getLName()}</strong>
                             <p>${review.getComments()}</p>
-                            if (review.getReplyText()?has_content) {
-                                <p><strong>Guide Reply:</strong> ${review.getReplyText()}</p>
-                            }
-                            else {
-                                <p> No reply yet.</p>
-                            }
+                            <#if review.getReplyText()?has_content>
+                                <strong>Guide Reply:</strong>
+                                <strong>${review.getGuide().getFName()} ${review.getGuide().getLName()} reply:</strong>
+                            <p>${review.getReplyText()}</p>
+                            </#if>
                         </li>
                     </#list>
                 </ul>
