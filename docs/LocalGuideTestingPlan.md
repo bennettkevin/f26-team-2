@@ -24,22 +24,21 @@
 2. C1 edits their profile to add preferences.
 3. C1 exits.
 
-#### 3. Customer: US‑3 — Book a training session, US‑4 — Write a review after a session
+#### 3. Customer: US‑3 — Book a tour timeslot, US‑4 — Write a review after a tour
 
 1. Customer C2 logs in for the first time and creates a profile.
-2. C2 edits their profile to add preferences.
-3. Customer C2 selects a recommended provider and books a session for service S1 with provider P1 at a specific time.
-4. Customer C2 completes a training session with the provider.
-5. C2 writes a review R1 for the session and submits it.
-6. The review R1 is saved and visible to other customers.
+2. C2 edits their profile to correct personal details.
+3. Customer C2 selects a tour and books a service S1 with provider P1 at a specific time.
+4. C2 writes a review R1 for the tour and submits it.
+5. The review R1 is saved and visible to other customers.
 
-#### 4. Customer: US‑2 — Browse trainers by goal category
+#### 4. Customer: US‑2 — Browse tours by city category
 
 1. Customer C1 logs in and navigates to the search page.
-2. C1 enters search criteria (e.g., training type).
-3. C1 views the list of providers matching the criteria.
-4. C1 selects a provider P1 to view their profile, service S1, and review R1.
-5. C1 books a session with provider P1 for service S1 at a specific time.
+2. C1 enters search criteria (e.g., tour city).
+3. C1 views the list of tours matching the criteria.
+4. C1 selects a tour to view its details, timeslots and reviews.
+5. C1 books a timeslot with provider P1 for service S1.
 
 #### 5. Provider: US-8 - Respond to reviews
 
@@ -61,7 +60,7 @@
 
 - **Setup:** Server under typical load
 - **Steps:**
-  1. Measure response time for "Browse" page load with 5 active providers, 10+ services
+  1. Measure response time for "Browse" page load with 5 active tours
   2. Repeat 10 times
 - **Expected Outcome:** 95% of requests ≤ 2 seconds
 
@@ -77,7 +76,7 @@
 
 **Scenario S1:** Role based access control for guide and customer data
 
-- **Setup:** Customer tries to access trainer-only data and vice versa
+- **Setup:** Customer tries to access guide-only data and vice versa
 - **Steps:**
   1. Customer logs in.
   2. Attempts to navigate to "/provider/provider-dashboard" and access provider-only data.
@@ -85,30 +84,30 @@
 - **Expected Outcome:**
   - Access is denied.
   - Customer is redirected to an error page or login page.
-  - No sensitive trainer data is exposed to the customer.
+  - No sensitive guide data is exposed to the customer.
 
 **Scenario S2:** Guide cannot edit customer's review
 
-- **Setup:** Trainer logs in, customer has written a critical review for a session.
+- **Setup:** Guide logs in, customer has written a critical review for a tour.
 - **Steps:**
-  1. Trainer logs in.
+  1. Guide logs in.
   2. Views the customer's review.
   3. Attempts to edit or delete the customer's review (via URL or API).
 - **Expected Outcome:**
   - Access is denied.
-  - Trainer is redirected to an error page or login page.
-  - No sensitive customer data is exposed to the trainer.
+  - Guide is redirected to an error page or login page.
+  - No sensitive customer data is exposed to the guide.
 
 ### Usability Requirements
 
-**Scenario U1:** New customer completes registration and books a session within 5 minutes
+**Scenario U1:** New customer completes registration and books a tour within 5 minutes
 
 - **Setup:** New customer participates in hallway testing with a facilitator observing the process.
 - **Steps:**
   1. New customer logs in for the first time and creates a profile.
   2. Customer edits their profile to add preferences.
-  3. Customer browses available services and selects one.
-  4. Customer books a session with a provider.
+  3. Customer browses available tours and selects one.
+  4. Customer books a tour with a provider.
   5. Record the time taken from login to booking confirmation.
 - **Expected Outcome:**
-  - Time to complete registration and book a session is ≤ 5 minutes.
+  - Time to complete registration and book a tour is ≤ 5 minutes.
