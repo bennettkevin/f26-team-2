@@ -32,7 +32,6 @@ import com.example.LocalGuide.dto.bookingResponse;
 
 
 @Controller
-//@RequestMapping("/customer")
 public class CustomerUiController {
 
     private final CustomerService service;
@@ -180,7 +179,7 @@ public class CustomerUiController {
 @PostMapping("/customers")
   public String createCustomer(@Valid @ModelAttribute Customer customer) {
     Customer createdCustomer = service.createCustomer(customer);
-    return "redirect:/customers/" + createdCustomer.getId();
+    return "redirect:/customers/customer-login";
   }
 
 
@@ -224,39 +223,6 @@ public class CustomerUiController {
     return "redirect:/";
   }
 
-  /* 
-  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
-  public String deleteBooking(@PathVariable Long bookingId) {
-    bookingService.deleteBooking(bookingId);
-    return "redirect:/customers/{id}/bookings";
-  }
- */
-    
-
-   /*
-  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
-  public String deleteBooking(@PathVariable Long bookingId) {
-    Booking booking = bookingService.getBookingById(bookingId);
-    Timeslot updatedTimeslot = timeslotService.getTimeslotById(booking.getTimeslot().getId());
-    updatedTimeslot.setIsAvailable(true);
-    timeslotRepository.save(updatedTimeslot);
-    bookingService.deleteBooking(bookingId);
-    return "redirect:/customers/{id}/bookings";
-  }
-  */
-
-/*
-  @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
-  public String deleteBooking(@PathVariable Long bookingId, HttpSession session, Long timeSlotId,
-          @ModelAttribute Timeslot timeslot) {
-    
-    bookingService.deleteBooking(bookingId);
-    Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeSlotId);
-    updatedTimeslot.setIsAvailable(true);
-    timeslotService.updateTimeslot(updatedTimeslot.getId(), updatedTimeslot);
-    return "redirect:/customers/{id}/bookings";
-  }
-    */
 
   @PostMapping("/customers/{id}/bookings/{bookingId}/delete")
   public String deleteBooking(@PathVariable Long bookingId, HttpSession session, Long timeSlotId,
@@ -265,14 +231,11 @@ public class CustomerUiController {
     bookingService.deleteBooking(bookingId);
     Long userId;
     try{
-                userId = UiSession.requireId(session, "customer");
-              }
-              catch(LoginException e){
-                return "redirect:/customers/customer-login";
-              }
-    Timeslot updatedTimeslot = timeslotService.getTimeslotById(timeSlotId);
-    updatedTimeslot.setIsAvailable(true);
-    timeslotService.updateTimeslot(updatedTimeslot.getId(), updatedTimeslot);
+      userId = UiSession.requireId(session, "customer");
+    }
+    catch(LoginException e){
+      return "redirect:/customers/customer-login";
+    }
     return "redirect:/customers/" + userId + "/bookings";
   }
 
