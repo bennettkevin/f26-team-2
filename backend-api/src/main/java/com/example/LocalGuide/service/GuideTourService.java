@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.LocalGuide.dto.GuideTourStatisticsResponse;
 import com.example.LocalGuide.entity.GuideTour;
+import com.example.LocalGuide.entity.Timeslot;
 import com.example.LocalGuide.repository.GuideTourRepository;
 
 @Service
@@ -64,5 +66,17 @@ public class GuideTourService {
 
     public void deleteGuideTour(Long id) {
         guideTourRepository.deleteById(id);
+    }
+
+    public GuideTourStatisticsResponse getGuideTourStatistics(GuideTour guideTour) {
+        List<Timeslot> timeslots = guideTour.getTimeslots();
+
+        int totalTimeslots = timeslots.size();
+        int availableTimeslots = (int) timeslots.stream()
+                .mapToInt(timeslot -> timeslot.getIsAvailable() ? 1 : 0)
+                .sum();
+        int unavailableTimeslots = totalTimeslots - availableTimeslots;
+
+        return new GuideTourStatisticsResponse(guideTour.getId(), guideTour.getTourName(), totalTimeslots, availableTimeslots, unavailableTimeslots);
     }
 }

@@ -21,3 +21,7 @@ LocalGuide is a platform designed to help travelers and new residents to an area
     2. Create services - Publish guide dates and time slots.
     3. View customer statistics -  View cancelation rate, and statistics on which type of tours are booked more frequently.
     4. Reply to reviews - Respond to feedback from customers.
+
+# Imlementation and Organization Summary
+
+We use freemarker templates for our frontend, and Spring-boot is the backend. Using MVC with spring-boots layered architecture (repository-service-controller) is how data is retrieved from the hosted neon database, and presented to users in the app. As we are using server side rendering everything goes in the backend-api folder. Once you step into the project "./backend-api/src/main/java/com/example/LocalGuide" you will be greeted by the controller, dto, entity, mvc, repository, service subdirectories. These each house there respective piece, mvc contains the controllers for the front end display, and data retrieval, entity contains the implemented entities for database schema, and dto contains a few data transfer objects used during implementation. There is also a resources subdirectoy, this contains our freemarker templates separated by user type. Also, contains a small css file in the static directory. If you would like to view the high-fidelity prototype it is from root in the high-fidelity-prototype subdirectory. Documentation related to LocalGuide can be found in the /docs subdirectory. This holds our UML, SRS, and TestingPlan for presentation.

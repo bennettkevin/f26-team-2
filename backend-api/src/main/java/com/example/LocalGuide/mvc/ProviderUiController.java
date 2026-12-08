@@ -1,5 +1,6 @@
 package com.example.LocalGuide.mvc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.security.auth.login.LoginException;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.LocalGuide.dto.GuideStatisticsResponse;
+import com.example.LocalGuide.dto.GuideTourStatisticsResponse;
 import com.example.LocalGuide.entity.Guide;
 import com.example.LocalGuide.entity.GuideTour;
 import com.example.LocalGuide.entity.Review;
@@ -43,6 +45,41 @@ public class ProviderUiController {
     @GetMapping("/login")
     public String login() {
         return "provider/provider-login";
+    }
+
+    @GetMapping("/edit-profile")
+    public String editProfile(HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        model.addAttribute("guide", guideService.getGuideById(userId));
+        return "provider/edit-profile";
+    }
+
+    @PostMapping("/edit-profile")
+    public String submitProfileChanges(@ModelAttribute Guide updatedGuide, HttpSession session, Model model) {
+        Long userId;
+        try {
+            userId = UiSession.requireId(session, "provider");
+        } catch (LoginException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/provider-login";
+        }
+
+        Guide existing = guideService.getGuideById(userId);
+
+        // Keep the existing password if its left blank.
+        if (updatedGuide.getPassword() == null || updatedGuide.getPassword().isBlank()) {
+            updatedGuide.setPassword(existing.getPassword());
+        }
+
+        guideService.updateGuide(userId, updatedGuide);
+        return "redirect:/provider/dashboard";
     }
 
     @GetMapping("/dashboard")
@@ -76,10 +113,19 @@ public class ProviderUiController {
         
         Guide guide = guideService.getGuideById(userId);
         GuideStatisticsResponse statistics = guideService.getGuideStatistics(userId);
-        model.addAttribute("labels", List.of("Total Tours", "Total Timeslots", "Available Timeslots", "Booked Timeslots"));
-        model.addAttribute("statistics", List.of(statistics.totalTours(), statistics.totalTimeslots(), statistics.availableTimeslots(), statistics.unavailableTimeslots()));
+        model.addAttribute("statistics", statistics);
+        //model.addAttribute("labels", List.of("Total Tours", "Total Timeslots", "Available Timeslots", "Booked Timeslots"));
+        //model.addAttribute("statistics", List.of(statistics.totalTours(), statistics.totalTimeslots(), statistics.availableTimeslots(), statistics.unavailableTimeslots()));
         
         model.addAttribute("guide", guide);
+
+        List<GuideTour> tours = guideTourService.getGuideToursByGuideId(userId);
+        List<GuideTourStatisticsResponse> tourStats = new ArrayList<>();
+        for (GuideTour tour : tours) {
+            tourStats.add(guideTourService.getGuideTourStatistics(tour));
+        }
+
+        model.addAttribute("tourStats", tourStats);
 
         return "provider/provider-statistics";
     }
