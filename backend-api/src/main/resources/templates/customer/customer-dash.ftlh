@@ -4,7 +4,7 @@
     <body>
 
 
-      
+     <!--
       <nav class="navbar bg-body-tertiary">
         <div class="container-fluid">
           <form method="get" action="/customers/customer-dash" class="search">
@@ -16,7 +16,7 @@
           </form>
         </div>
       </nav>
-
+    -->
 
 
       <form method="get" action="/customers/customer-dash" class="search">
